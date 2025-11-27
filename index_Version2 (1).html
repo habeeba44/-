@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>نموذج بيانات طلب الليزر — تفاعلي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Tajawal', sans-serif; background:#fafafa; color:#222; margin:0; padding:20px; }
+    .container{ max-width:980px; margin:0 auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,0.06); }
+    .header{ display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:2px solid #eee; padding-bottom:12px; }
+    .logo{ font-family:'Pacifico', cursive; font-size:30px; color:#00BCD4; }
+    h1{ margin:0; font-size:20px; }
+    h3{ color:#00BCD4; margin-top:22px; margin-bottom:10px; border-right:4px solid #00BCD4; padding-right:10px; display:inline-block; }
+    .form-group{ margin-bottom:14px; }
+    label{ display:block; margin-bottom:6px; font-weight:700; color:#222; }
+    input[type="text"], input[type="number"], select, .form-control { width:calc(100% - 16px); padding:8px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box; font-size:15px; }
+    .input-group{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+    .input-group .form-control{ flex:1; min-width:120px; }
+    .btn{ display:inline-block; padding:10px 14px; border-radius:6px; border:0; cursor:pointer; font-weight:700; margin-left:8px; }
+    .btn-primary{ background:#00BCD4; color:white; }
+    .btn-secondary{ background:#607D8B; color:white; }
+    .small{ font-size:13px; color:#666; }
+    .result-box{ background:#f7f9fb; border:1px dashed #e0eef0; padding:12px; border-radius:6px; margin-top:10px; }
+    .file-preview{ max-width:140px; max-height:120px; object-fit:contain; display:block; margin-top:8px; border-radius:6px; border:1px solid #eee; }
+    footer{ margin-top:18px; text-align:left; color:#555; font-size:13px; }
+    @media (max-width:600px){ .header{ flex-direction:column; align-items:flex-start; gap:8px } }
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <div class="header" aria-hidden="false">
+      <h1>نموذج بيانات طلب الليزر (تفاعلي)</h1>
+      <div class="logo">Abdullah Alkhateeb</div>
+    </div>
+
+    <h3>تفاصيل التصميم</h3>
+    <div class="form-group">
+      <label for="design_file">رسمة/تصميم الليزر (رفع ملف)</label>
+      <div class="input-group">
+        <input type="file" id="design_file" accept=".dxf,.ai,.svg,.cdr,.png,.jpg,.jpeg" class="form-control">
+        <button id="add_design" class="btn btn-secondary" type="button">إضافة الرسمة</button>
+      </div>
+      <img id="preview" class="file-preview" alt="معاينة التصميم" style="display:none">
+      <div id="fileInfo" class="small"></div>
+    </div>
+
+    <div class="form-group">
+      <label>المساحة / الأبعاد (سم)</label>
+      <div class="input-group">
+        <input type="number" id="area_width" placeholder="العرض (سم)" min="0" class="form-control">
+        <input type="number" id="area_height" placeholder="الطول (سم)" min="0" class="form-control">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="colors_count">عدد الألوان / الطبقات</label>
+      <input type="number" id="colors_count" class="form-control" min="1" value="1">
+    </div>
+
+    <div class="form-group">
+      <label for="stitch_type">نوع عملية الليزر</label>
+      <select id="stitch_type" class="form-control">
+        <option value="">اختر نوع العملية</option>
+        <option value="cutting">قص (Cutting)</option>
+        <option value="engraving">حفر/نحت (Engraving)</option>
+        <option value="marking">تحديد/تعليم (Marking)</option>
+        <option value="other">أخرى</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="location">مكان العملية في التصميم</label>
+      <input type="text" id="location" class="form-control" placeholder="مثال: أسفل الظهر">
+    </div>
+
+    <h3>بيانات الإنتاج والوقت</h3>
+
+    <div class="form-group">
+      <label>نوع مدخل لطول المسار</label>
+      <div class="input-group">
+        <select id="path_mode" class="form-control">
+          <option value="length">طول مسار (مم/سم/م/كم)</option>
+          <option value="cycles">دورات / مرات</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="lengthInputs">
+      <div class="form-group">
+        <label for="path_length">طول المسار</label>
+        <div class="input-group">
+          <input type="number" id="path_length" class="form-control" min="0" placeholder="مثال: 1200">
+          <select id="path_unit" class="form-control" style="max-width:160px">
+            <option value="mm">مم</option>
+            <option value="cm">سم</option>
+            <option value="m">م</option>
+            <option value="km">كم</option>
+          </select>
+        </div>
+        <div class="small">المعادلة: المدة (ث) = طول المسار (مم) ÷ سرعة الليزر (مم/ث)</div>
+      </div>
+    </div>
+
+    <div id="cycleInputs" style="display:none">
+      <div class="form-group">
+        <label for="cycles_count">عدد الدورات / المرات</label>
+        <input type="number" id="cycles_count" class="form-control" min="1" value="1">
+      </div>
+      <div class="form-group">
+        <label for="time_per_cycle">الوقت لكل دورة (ثواني)</label>
+        <input type="number" id="time_per_cycle" class="form-control" min="0" value="10">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="machine_speed">سرعة الليزر</label>
+      <div class="input-group">
+        <input type="number" id="machine_speed" class="form-control" min="0" placeholder="مثال: 300" >
+        <select id="speed_unit" class="form-control" style="max-width:160px">
+          <option value="mm_s">مم / ثانية</option>
+          <option value="mm_min">مم / دقيقة</option>
+        </select>
+      </div>
+      <div class="small">إذا اخترت "دورات" لن تحتاج سرعة إلا للحسابات المتقدمة.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="quantity">الكمية المطلوبة</label>
+      <input type="number" id="quantity" class="form-control" min="1" value="1">
+    </div>
+
+    <div class="form-group">
+      <label for="profit">المكسب المتوقَّع لكل قطعة (العملة المحلية)</label>
+      <input type="number" id="profit" class="form-control" min="0" value="0">
+    </div>
+
+    <div class="form-group">
+      <label>الاستنتاجات / النتائج</label>
+      <div class="result-box" id="results">
+        <div id="durationPerPiece">مدة الليزر لكل قطعة: —</div>
+        <div id="totalDuration">إجمالي مدة الإنتاج (لكل الكمية): —</div>
+        <div id="estProfit">إجمالي المكسب المتوقع: —</div>
+      </div>
+    </div>
+
+    <div class="button-section" style="margin-top:18px; text-align:left; border-top:2px solid #eee; padding-top:12px">
+      <button id="saveBtn" class="btn btn-primary" type="button">حفظ البيانات (JSON)</button>
+      <button id="copyBtn" class="btn btn-secondary" type="button">نسخ للصقه</button>
+      <button id="calcBtn" class="btn btn-primary" type="button">احسب المدة والتكلفة</button>
+      <button id="printBtn" class="btn btn-primary" onclick="window.print()" type="button">طباعة التقرير / الطلب</button>
+    </div>
+
+    <footer>
+      افتح هذا الملف محلياً (double-click) أو استعمل خادم بسيط (مثال: python -m http.server) أو ارفعه إلى GitHub Pages / Netlify للحصول على رابط مباشر.
+    </footer>
+  </div>
+
+  <script>
+    // عناصر
+    const pathMode = document.getElementById('path_mode');
+    const lengthInputs = document.getElementById('lengthInputs');
+    const cycleInputs = document.getElementById('cycleInputs');
+    const pathLength = document.getElementById('path_length');
+    const pathUnit = document.getElementById('path_unit');
+    const cyclesCount = document.getElementById('cycles_count');
+    const timePerCycle = document.getElementById('time_per_cycle');
+    const machineSpeed = document.getElementById('machine_speed');
+    const speedUnit = document.getElementById('speed_unit');
+    const quantity = document.getElementById('quantity');
+    const profit = document.getElementById('profit');
+
+    const durationPerPieceEl = document.getElementById('durationPerPiece');
+    const totalDurationEl = document.getElementById('totalDuration');
+    const estProfitEl = document.getElementById('estProfit');
+
+    const calcBtn = document.getElementById('calcBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    // file preview
+    const designFile = document.getElementById('design_file');
+    const preview = document.getElementById('preview');
+    const fileInfo = document.getElementById('fileInfo');
+    const addDesign = document.getElementById('add_design');
+
+    pathMode.addEventListener('change', () => {
+      if (pathMode.value === 'length') {
+        lengthInputs.style.display = '';
+        cycleInputs.style.display = 'none';
+      } else {
+        lengthInputs.style.display = 'none';
+        cycleInputs.style.display = '';
+      }
+    });
+
+    // تحويل وحدات طول إلى مم
+    function lengthToMm(value, unit) {
+      if (!value || value <= 0) return 0;
+      switch(unit) {
+        case 'mm': return value;
+        case 'cm': return value * 10;
+        case 'm':  return value * 1000;
+        case 'km': return value * 1_000_000;
+        default: return value;
+      }
+    }
+
+    // تحويل سرعة إلى مم/ث
+    function speedToMmPerSec(speed, unit) {
+      if (!speed || speed <= 0) return 0;
+      switch(unit) {
+        case 'mm_s': return speed;
+        case 'mm_min': return speed / 60;
+        default: return speed;
+      }
+    }
+
+    function formatTime(seconds) {
+      if (!isFinite(seconds) || seconds <= 0) return '—';
+      const totalSeconds = Math.round(seconds);
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      const parts = [];
+      if (h) parts.push(h + ' س');
+      if (m) parts.push(m + ' د');
+      if (s || parts.length === 0) parts.push(s + ' ث');
+      return parts.join(' ');
+    }
+
+    function calculate() {
+      const qty = Math.max(1, Number(quantity.value || 1));
+      const perPieceSeconds = (() => {
+        if (pathMode.value === 'length') {
+          const len = Number(pathLength.value) || 0;
+          const lenMm = lengthToMm(len, pathUnit.value);
+          const speed = Number(machineSpeed.value) || 0;
+          const speedMmS = speedToMmPerSec(speed, speedUnit.value);
+          if (lenMm <= 0 || speedMmS <= 0) return NaN;
+          return lenMm / speedMmS; // seconds
+        } else {
+          const cycles = Number(cyclesCount.value) || 0;
+          const tpc = Number(timePerCycle.value) || 0;
+          if (cycles <= 0 || tpc <= 0) return NaN;
+          return cycles * tpc;
+        }
+      })();
+
+      const totalSeconds = isFinite(perPieceSeconds) ? perPieceSeconds * qty : NaN;
+      const profitPerPiece = Number(profit.value) || 0;
+      const totalProfit = profitPerPiece * qty;
+
+      durationPerPieceEl.textContent = 'مدة الليزر لكل قطعة: ' + (isFinite(perPieceSeconds) ? formatTime(perPieceSeconds) : 'غير كافٍ لحساب المدة (راجع الطول/السرعة)');
+      totalDurationEl.textContent = 'إجمالي مدة التشغيل لكل الكمية: ' + (isFinite(totalSeconds) ? formatTime(totalSeconds) : '—');
+      estProfitEl.textContent = 'إجمالي المكسب المتوقع: ' + totalProfit.toLocaleString() + ' (لوحدة العملة المدخلة)';
+    }
+
+    calcBtn.addEventListener('click', calculate);
+
+    // حفظ JSON
+    saveBtn.addEventListener('click', () => {
+      const data = collectFormData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'laser_order.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // نسخ
+    copyBtn.addEventListener('click', async () => {
+      const data = collectFormData();
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+        alert('تم نسخ البيانات إلى الحافظة بصيغة JSON');
+      } catch (e) {
+        alert('فشل النسخ. يمكنك حفظ الملف بدلاً من ذلك.');
+      }
+    });
+
+    function collectFormData() {
+      return {
+        designFileName: designFile.files[0] ? designFile.files[0].name : null,
+        area: { width_cm: Number(document.getElementById('area_width').value || 0), height_cm: Number(document.getElementById('area_height').value || 0) },
+        colors_count: Number(document.getElementById('colors_count').value || 1),
+        stitch_type: document.getElementById('stitch_type').value,
+        location: document.getElementById('location').value,
+        path_mode: pathMode.value,
+        path_length: Number(pathLength.value || 0),
+        path_unit: pathUnit.value,
+        cycles_count: Number(cyclesCount.value || 0),
+        time_per_cycle_sec: Number(timePerCycle.value || 0),
+        machine_speed: Number(machineSpeed.value || 0),
+        speed_unit: speedUnit.value,
+        quantity: Number(quantity.value || 1),
+        profit_per_piece: Number(profit.value || 0),
+        computed: {
+          per_piece_duration: durationPerPieceEl.textContent.replace('مدة الليزر لكل قطعة: ',''),
+          total_duration: totalDurationEl.textContent.replace('إجمالي مدة التشغيل لكل الكمية: ',''),
+        },
+        saved_at: new Date().toISOString()
+      };
+    }
+
+    // file preview logic
+    designFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) { preview.style.display='none'; fileInfo.textContent=''; return; }
+      fileInfo.textContent = file.name + ' — ' + Math.round(file.size/1024) + ' كيلوبايت';
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (['png','jpg','jpeg','svg'].includes(ext)) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          preview.src = ev.target.result;
+          preview.style.display = '';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        preview.style.display = 'none';
+      }
+    });
+
+    addDesign.addEventListener('click', () => {
+      designFile.click();
+    });
+
+    // حساب تلقائي عند تغير الحقول المهمة
+    ['path_length','path_unit','machine_speed','speed_unit','cycles_count','time_per_cycle','quantity','profit'].forEach(id=>{
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', calculate);
+    });
+
+    window.addEventListener('load', () => {
+      calculate();
+    });
+  </script>
+</body>
+</html>
+````markdown name=README.md
+```markdown
+# صفحة تفاعلية لنموذج طلب الليزر
+
+هذا المستودع يحتوي على ملف HTML تفاعلي (index.html) لنموذج بيانات طلب الليزر. النسخة التفاعلية تضيف:
+- معاينة لصور/SVG المرفوعة.
+- خيارين لحساب مدة التشغيل: طول المسار (مم/سم/م/كم) أو عدد الدورات.
+- تحويل الوحدات وحساب المدة تلقائياً: المدة (ث) = طول المسار (مم) ÷ سرعة الليزر (مم/ث).
+- حفظ البيانات كـ JSON، ونسخها إلى الحافظة، وطباعة التقرير.
+
+كيفية الحصول على رابط صفحة تفاعلية (خطوات سريعة):
+
+1. تشغيل محلياً (أسهل)
+   - ضع `index.html` في مجلد وافتحه مباشرة في المتصفح (double-click).
+   - أو لتفادي قيود File API، شغّل خادم محلي:
+     - Python 3: `python -m http.server 8000`
+     - افتح: `http://localhost:8000`
+
+2. نشر عبر GitHub Pages
+   - أنشئ مستودع جديد على GitHub وأضف الملفات (`index.html` و `README.md`).
+   - ادفع التغييرات إلى الفرع `main`.
+   - في إعدادات المستودع (Settings > Pages) اختر الفرع `main` والمجلد `/ (root)` ثم احفظ.
+   - بعد قليل ستحصل على رابط مثل: `https://<username>.github.io/<repo>/`
+
+3. نشر فوري عبر Netlify (بدون إعدادات)
+   - افتح https://app.netlify.com/drop
+   - اسحب مجلد يحتوي `index.html` وأفلته؛ ستحصل فوراً على رابط مباشر.
+
+4. نشر عبر Vercel
+   - أنشئ مشروع جديد واربط المستودع أو استخدم الرفع السريع لمجلد المشروع.
+
+ماذا أستطيع أن أفعل لك الآن؟
+- إذا تريد، أستطيع إنشاء المستودع ورفع الملفات إلى GitHub لك: أعطني اسم المستخدم/المستودع (owner/repo) وأؤدي الرفع — سأحتاج إذنك للقيام بذلك.
+- أو أستطيع توليد أرشيف ZIP للملفات وإعطاؤك رابط تنزيل (لو رغبت).
